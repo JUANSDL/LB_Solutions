@@ -74,6 +74,56 @@
       <div class="perk"><svg class="ico"><use href="#i-shield"/></svg><span>Garantía y respaldo</span></div>
     </section>
 
+    <!-- Historia al hacer scroll: del día a la noche -->
+    <section class="story" id="como-funciona" aria-label="Cómo funciona una luminaria solar">
+      <div class="story-sticky">
+        <div class="story-scene" id="storyScene">
+          <img class="sc" src="assets/img/escena-dia.webp" alt="Luminaria solar LB Solutions de día, con el panel recibiendo sol" width="1920" height="1080" decoding="async" />
+          <img class="sc sc-dusk" src="assets/img/escena-atardecer.webp" alt="" width="1920" height="1080" decoding="async" />
+          <div class="sc sc-dark" aria-hidden="true"></div>
+          <img class="sc sc-night" src="assets/img/escena-noche.webp" alt="" width="1920" height="1080" decoding="async" />
+          <span class="sc-glint" data-fx="0.734" data-fy="0.145" aria-hidden="true"></span>
+          <span class="sc-bloom" data-fx="0.585" data-fy="0.24" aria-hidden="true"></span>
+          <div class="sc-shade" aria-hidden="true"></div>
+        </div>
+
+        <div class="story-ui">
+          <p class="eyebrow">Cómo funciona</p>
+          <ol class="story-steps">
+            <li class="story-step is-active">
+              <span class="story-time">Día</span>
+              <h2>Se carga con el sol</h2>
+              <p>El panel convierte la luz del día en energía y la guarda en su batería.</p>
+            </li>
+            <li class="story-step">
+              <span class="story-time">Atardecer</span>
+              <h2>Detecta la oscuridad</h2>
+              <p>Cuando baja la luz, se prepara sola. Sin apagadores, sin cables y sin programar nada.</p>
+            </li>
+            <li class="story-step">
+              <span class="story-time">Noche</span>
+              <h2>Enciende sola, toda la noche</h2>
+              <p>Ilumina tu entrada, calle o terreno y no paga un peso de luz.</p>
+              <div class="story-cta">
+                <a href="#catalogo" class="btn btn-primary btn-sm">Ver luminarias</a>
+                <a href="#calculadora" class="btn btn-ghost btn-sm">¿Cuántas necesito?</a>
+              </div>
+            </li>
+          </ol>
+        </div>
+
+        <div class="story-hud" aria-hidden="true">
+          <span class="hud-icon" id="hudIcon"><svg class="ico"><use href="#i-sun"/></svg></span>
+          <div class="hud-body">
+            <div class="hud-row"><span id="hudLabel">Cargando</span><strong id="hudPct">20%</strong></div>
+            <div class="hud-bar"><span id="hudFill"></span></div>
+          </div>
+        </div>
+
+        <div class="story-progress" aria-hidden="true"><span></span><span></span><span></span></div>
+      </div>
+    </section>
+
     <!-- Catálogo -->
     <section class="section" id="catalogo">
       <div class="section-head">
@@ -245,6 +295,7 @@
       <symbol id="i-image" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></symbol>
       <symbol id="i-chat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.8 7L4 20l1.2-4.4A8 8 0 1 1 21 12z"/></symbol>
       <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+      <symbol id="i-bulb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V16h5.2v-.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></symbol>
       <symbol id="i-play" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></symbol>
       <symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
     </defs>

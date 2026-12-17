@@ -168,6 +168,79 @@
 
   $("#faqList").innerHTML = D.faq.map((f) => `<details class="reveal"><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join("");
 
+  /* ---------- Historia: del día a la noche al hacer scroll ---------- */
+  const story = $("#como-funciona");
+  if (story && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const scene = $("#storyScene");
+    const dusk = $(".sc-dusk", story), dark = $(".sc-dark", story), night = $(".sc-night", story);
+    const glint = $(".sc-glint", story), bloom = $(".sc-bloom", story);
+    const steps = $$(".story-step", story), dots = $$(".story-progress span", story);
+    const hud = $(".story-hud", story), hudFill = $("#hudFill"), hudPct = $("#hudPct"), hudLabel = $("#hudLabel"), hudIcon = $("#hudIcon use");
+    const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+    const ramp = (a, b, p) => { const t = clamp((p - a) / (b - a)); return t * t * (3 - 2 * t); };
+
+    // Parpadeo al encender: [inicio del tramo (0–1), intensidad]; se mantiene cada valor (efecto de foco que arranca)
+    const flicker = [[0, 0], [0.12, 0.55], [0.22, 0.08], [0.36, 0.85], [0.46, 0.25], [0.6, 1], [0.7, 0.75], [0.8, 1]];
+    const lampOn = (p) => {
+      if (p < 0.6) return 0;
+      if (p >= 0.7) return 1;
+      const t = (p - 0.6) / 0.1;
+      let v = 0;
+      for (const [k, val] of flicker) if (t >= k) v = val;
+      return v;
+    };
+
+    // Coloca brillo y destello sobre el panel y el LED de la foto, respetando object-fit: cover
+    function placeFx() {
+      const W = scene.clientWidth, H = scene.clientHeight, iw = 1920, ih = 1080;
+      const s = Math.max(W / iw, H / ih), dw = iw * s, dh = ih * s;
+      const ox = parseFloat(getComputedStyle(story).getPropertyValue("--ox")) / 100 || 0.5;
+      const offX = (W - dw) * ox, offY = (H - dh) / 2;
+      [glint, bloom].forEach((el) => {
+        el.style.setProperty("--x", offX + parseFloat(el.dataset.fx) * dw + "px");
+        el.style.setProperty("--y", offY + parseFloat(el.dataset.fy) * dh + "px");
+      });
+    }
+
+    let lastStep = -1, ticking = false;
+    function update() {
+      ticking = false;
+      const r = story.getBoundingClientRect();
+      const p = clamp(-r.top / (r.height - innerHeight));
+      const on = lampOn(p);
+      document.body.classList.toggle("in-story", r.top <= 1 && r.bottom >= innerHeight - 1);
+
+      dusk.style.opacity = ramp(0.28, 0.52, p);
+      dark.style.opacity = ramp(0.48, 0.6, p) * 0.55;
+      night.style.opacity = on;
+      bloom.style.opacity = on * 0.9;
+      glint.style.opacity = 1 - ramp(0.18, 0.36, p);
+
+      const step = p < 0.33 ? 0 : p < 0.62 ? 1 : 2;
+      if (step !== lastStep) {
+        steps.forEach((el, i) => el.classList.toggle("is-active", i === step));
+        dots.forEach((el, i) => el.classList.toggle("on", i <= step));
+        lastStep = step;
+      }
+
+      // Batería: carga de día, llena al atardecer, se usa un poco de noche
+      let pct, label, ico;
+      if (p < 0.33) { pct = 20 + 80 * ramp(0, 0.3, p); label = pct >= 99.5 ? "Batería llena" : "Cargando"; ico = "sun"; }
+      else if (on < 1) { pct = 100; label = "Batería llena"; ico = "moon"; }
+      else { pct = 100 - 12 * ramp(0.7, 1, p); label = "Encendida"; ico = "bulb"; }
+      hudFill.style.width = pct + "%";
+      hudPct.textContent = Math.round(pct) + "%";
+      hudLabel.textContent = label;
+      hudIcon.setAttribute("href", "#i-" + ico);
+      hud.classList.toggle("is-on", on >= 1);
+    }
+    const request = () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
+    addEventListener("scroll", request, { passive: true });
+    addEventListener("resize", () => { placeFx(); request(); });
+    placeFx();
+    update();
+  }
+
   /* ---------- Animaciones y navegación activa ---------- */
   const io = new IntersectionObserver((entries) => {
     entries.forEach((en) => { if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); } });

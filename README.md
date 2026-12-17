@@ -12,7 +12,8 @@ Sitio estático (HTML + CSS + JS, sin build) publicado en GitHub Pages.
 | `js/data.js` | **Todo el contenido**: productos, precios, fotos, servicios, proyectos, FAQ y contacto |
 | `js/app.js` | Lógica: filtros del catálogo, ficha de producto, calculadora y enlaces a WhatsApp |
 | `assets/brand/` | Logo oficial (`logo-original.jpg`) y versiones limpias en PNG (`logo-512`, `logo-mark-512` sin fondo, `logo-64` favicon) |
-| `assets/img/` | Fotos de productos y proyectos |
+| `assets/img/` | Fotos de productos y proyectos, y las 3 escenas de la sección "Cómo funciona" (`escena-dia`, `escena-atardecer`, `escena-noche`, 1920×1080 WebP) |
+| `fuentes/` | Originales de alta resolución generados con IA. No se suben a GitHub (están en `.gitignore`) |
 
 ## Pendiente
 
