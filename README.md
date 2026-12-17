@@ -11,11 +11,12 @@ Sitio estático (HTML + CSS + JS, sin build) publicado en GitHub Pages.
 | `css/styles.css` | Estilos. Los colores y tipografías de la marca están en `:root` al inicio |
 | `js/data.js` | **Todo el contenido**: productos, precios, fotos, servicios, proyectos, FAQ y contacto |
 | `js/app.js` | Lógica: filtros del catálogo, ficha de producto, calculadora y enlaces a WhatsApp |
-| `assets/` | Logo e íconos de la app (provisionales) |
+| `assets/brand/` | Logo oficial (`logo-original.jpg`) y versiones limpias en PNG (`logo-512`, `logo-mark-512` sin fondo, `logo-64` favicon) |
+| `assets/img/` | Fotos de productos y proyectos |
 
 ## Pendiente
 
-- Aplicar la identidad visual definitiva (logo, colores, tipografías) en `assets/` y `:root`.
+- Logo aplicado. Pendiente: resto de la identidad (paleta completa y tipografías) en `:root` de `css/styles.css`. Pedir el logo en vector (SVG/AI/PDF) para máxima nitidez.
 - Las fotos de `assets/img/` vienen de las publicaciones de Instagram (640 px). Reemplazar por fotos originales en mayor resolución cuando el cliente las envíe.
 - Confirmar precios y especificaciones con el cliente.
 
