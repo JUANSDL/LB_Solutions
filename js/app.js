@@ -113,7 +113,7 @@
 
   /* ---------- Calculadora ---------- */
   const solares = D.productos
-    .filter((p) => p.categoria === "solar" && p.precio)
+    .filter((p) => p.precio && /m²/.test(p.cobertura)) // reflectores TITAN
     .map((p) => ({ ...p, m2: parseInt(p.cobertura.replace(/\D/g, ""), 10) }))
     .sort((a, b) => b.m2 - a.m2); // mayor a menor
 

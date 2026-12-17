@@ -1,0 +1,103 @@
+/* ==========================================================
+   Plantilla de cotización / nota de venta (A4)
+   Identidad: Guía LB Solutions 2026 — Outfit + DM Sans,
+   Verde oscuro, Dorado, Perla y arcos del lenguaje gráfico.
+   ========================================================== */
+:root {
+  --gold: #d59e09;
+  --gold-mid: #c29109;
+  --pearl: #fffbdc;
+  --green-light: #e1eaba;
+  --green: #477329;
+  --green-dark: #00340c;
+  --ink: #0d1f12;
+  --ink-2: #4c5a48;
+  --rule: #e3e6d3;
+  --arcs: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 200 200%27 fill=%27none%27 stroke=%27%23d59e09%27 stroke-width=%271.2%27%3E%3Cpath d=%27M20 200a180 180 0 0 1 180-180M50 200a150 150 0 0 1 150-150M80 200a120 120 0 0 1 120-120M110 200a90 90 0 0 1 90-90%27/%3E%3C/svg%3E");
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+html { overflow-x: hidden; }
+body { background: #2b3329; font-family: "DM Sans", system-ui, sans-serif; color: var(--ink); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.msg { color: #fff; text-align: center; padding: 4rem 1rem; }
+
+/* Barra de pantalla */
+.bar { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 10px 16px; background: rgba(1, 12, 5, 0.92); backdrop-filter: blur(10px); color: var(--pearl); font-size: 0.85rem; }
+.bar-btn { padding: 0.55em 1.1em; border-radius: 999px; border: 1px solid rgba(225, 234, 186, 0.25); background: none; color: inherit; font: 600 0.88rem "Outfit", sans-serif; cursor: pointer; text-decoration: none; white-space: nowrap; }
+.bar-btn.primary { background: linear-gradient(135deg, var(--gold), var(--gold-mid)); color: var(--green-dark); border-color: transparent; }
+.bar-hint { color: #b3bd98; text-align: center; }
+@media (max-width: 640px) { .bar-hint { display: none; } }
+
+/* Hoja */
+.sheet { width: 210mm; min-height: 297mm; margin: 24px auto; background: #fff; box-shadow: 0 30px 80px -30px rgba(0, 0, 0, 0.6); display: flex; flex-direction: column; zoom: var(--z, 1); }
+.pad { padding: 0 14mm; }
+
+.head { position: relative; overflow: hidden; color: var(--pearl); padding: 12mm 14mm 10mm; display: flex; justify-content: space-between; align-items: flex-start; gap: 10mm;
+  background: radial-gradient(85% 160% at 0% 100%, rgba(213, 158, 9, 0.55), rgba(71, 115, 41, 0.55) 30%, rgba(0, 52, 12, 0.7) 55%, transparent 80%), linear-gradient(160deg, #000 0%, var(--green-dark) 100%); }
+.head::after { content: ""; position: absolute; right: -18mm; top: -18mm; width: 80mm; height: 80mm; background: var(--arcs) no-repeat center / contain; transform: rotate(180deg); opacity: 0.45; }
+.head-brand img { height: 10mm; width: auto; display: block; }
+.head-brand p { margin: 3mm 0 0; font-size: 7.5pt; letter-spacing: 0.16em; text-transform: uppercase; color: var(--green-light); }
+.head-title { position: relative; z-index: 1; text-align: right; }
+.head-title h1 { margin: 0; font: 700 26pt/1 "Outfit", sans-serif; letter-spacing: -0.02em; }
+.head-title .folio { margin-top: 2mm; font: 600 13pt "Outfit", sans-serif; color: var(--gold); }
+
+.meta { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4mm; padding: 6mm 14mm; border-bottom: 1px solid var(--rule); }
+.cap { display: block; font-size: 7pt; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold-mid); margin-bottom: 1mm; }
+.meta strong { font: 600 10pt "Outfit", sans-serif; }
+
+.parties { display: grid; grid-template-columns: 1.2fr 1fr; gap: 6mm; padding: 6mm 14mm 2mm; }
+.party { padding: 4.5mm 5mm; border-radius: 3mm; background: #fbfaf0; border: 1px solid var(--rule); font-size: 9pt; line-height: 1.5; }
+.party.to { border-left: 1.2mm solid var(--gold); }
+.party strong.name { display: block; font: 600 12pt "Outfit", sans-serif; color: var(--green-dark); margin-bottom: 0.6mm; }
+.party span { display: block; color: var(--ink-2); }
+
+table.items { width: calc(100% - 28mm); margin: 6mm 14mm 0; border-collapse: separate; border-spacing: 0; font-size: 9pt; }
+.items thead th { white-space: nowrap; background: var(--green-dark); color: var(--pearl); font: 600 7.5pt "Outfit", sans-serif; letter-spacing: 0.1em; text-transform: uppercase; text-align: right; padding: 3mm 2.5mm; }
+.items thead th:first-child { text-align: left; border-radius: 2mm 0 0 2mm; padding-left: 4mm; }
+.items thead th:last-child { border-radius: 0 2mm 2mm 0; padding-right: 4mm; }
+.items td { padding: 3mm 2.5mm; text-align: right; vertical-align: top; border-bottom: 1px solid var(--rule); white-space: nowrap; }
+.items td:first-child { text-align: left; white-space: normal; padding-left: 4mm; width: 100%; }
+.items td:last-child { padding-right: 4mm; font-weight: 600; }
+.items tbody tr:nth-child(even) td { background: #fdfcf3; }
+.items .n { color: var(--ink-2); font-size: 8pt; margin-right: 1.5mm; }
+.items .d { font-weight: 600; color: var(--green-dark); }
+.items .det { display: block; margin-top: 0.8mm; color: var(--ink-2); font-size: 8pt; line-height: 1.45; white-space: pre-line; }
+.items tr { break-inside: avoid; }
+
+.bottom { display: grid; grid-template-columns: 1fr 72mm; gap: 8mm; padding: 6mm 14mm 0; align-items: start; }
+.note { font-size: 8.8pt; line-height: 1.55; color: var(--ink-2); white-space: pre-line; }
+.note + .note { margin-top: 4mm; }
+.totals { border-radius: 3mm; overflow: hidden; border: 1px solid var(--rule); font-size: 9.5pt; }
+.totals div { display: flex; justify-content: space-between; padding: 2.2mm 4mm; }
+.totals div + div { border-top: 1px solid var(--rule); }
+.totals .grand { background: linear-gradient(135deg, var(--gold), var(--gold-mid)); color: var(--green-dark); font: 700 13pt "Outfit", sans-serif; padding: 3.5mm 4mm; border: 0; }
+.totals .grand small { font: 600 8pt "DM Sans", sans-serif; margin-left: 1mm; }
+.totals .saldo { background: var(--green-dark); color: var(--pearl); font-weight: 600; }
+.totals .saldo span:last-child { color: var(--gold); }
+.letra { margin-top: 2mm; font-size: 7.5pt; color: var(--ink-2); text-align: right; }
+
+.extra { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm; padding: 7mm 14mm 0; break-inside: avoid; }
+.box { padding: 4mm 5mm; border-radius: 3mm; border: 1px solid var(--rule); font-size: 8.5pt; line-height: 1.55; }
+.box.bank { background: #fbfaf0; }
+.box p { margin: 0; white-space: pre-line; color: var(--ink-2); }
+.bank dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 0.6mm 4mm; }
+.bank dt { color: var(--ink-2); }
+.bank dd { margin: 0; font-weight: 600; color: var(--green-dark); font-variant-numeric: tabular-nums; }
+
+.signs { display: flex; justify-content: space-around; gap: 10mm; padding: 14mm 14mm 6mm; break-inside: avoid; }
+.sign { width: 62mm; text-align: center; font-size: 8.5pt; color: var(--ink-2); }
+.sign::before { content: ""; display: block; border-top: 1px solid var(--ink); margin-bottom: 2mm; }
+.sign strong { display: block; color: var(--ink); font: 600 9.5pt "Outfit", sans-serif; }
+
+.sheet > footer { margin-top: auto; }
+.foot { display: flex; align-items: center; justify-content: space-between; gap: 6mm; padding: 4mm 14mm; background: var(--green-dark); color: var(--green-light); font-size: 7.5pt; letter-spacing: 0.04em; }
+.foot img { height: 7mm; width: auto; }
+.foot .tag { letter-spacing: 0.16em; text-transform: uppercase; color: var(--gold); font-weight: 500; }
+.foot-stripe { height: 2mm; background: linear-gradient(90deg, var(--gold), var(--gold-mid) 40%, var(--green) 100%); }
+
+@page { size: A4; margin: 0; }
+@media print {
+  body { background: #fff; }
+  .bar { display: none; }
+  .sheet { margin: 0; box-shadow: none; zoom: 1 !important; min-height: 296.5mm; }
+}

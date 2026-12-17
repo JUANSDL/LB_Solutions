@@ -412,6 +412,8 @@ a.contact-item:hover { border-color: var(--sun); transform: translateX(4px); }
 .footer { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.9rem; text-align: center; padding: 3rem var(--pad) 2.5rem; color: var(--muted); font-size: 0.85rem; margin-top: clamp(56px, 9vw, 104px); border-top: 1px solid var(--line); }
 .footer img { height: 26px; width: auto; }
 .footer p { margin: 0; }
+.footer .admin-link { font-size: 0.78rem; color: var(--muted); opacity: 0.7; text-decoration: underline; text-underline-offset: 3px; }
+.footer .admin-link:hover { opacity: 1; color: var(--gold); }
 .footer .tagline { font-family: var(--font-display); font-weight: 500; font-size: 1.1rem; color: var(--green-light); }
 
 /* ---------- FAB WhatsApp ---------- */
