@@ -16,7 +16,7 @@ Sitio estático (HTML + CSS + JS, sin build) publicado en GitHub Pages.
 ## Pendiente
 
 - Aplicar la identidad visual definitiva (logo, colores, tipografías) en `assets/` y `:root`.
-- Sustituir las fotos enlazadas desde Instagram por archivos propios en `assets/img/` (los enlaces de Instagram caducan).
+- Las fotos de `assets/img/` vienen de las publicaciones de Instagram (640 px). Reemplazar por fotos originales en mayor resolución cuando el cliente las envíe.
 - Confirmar precios y especificaciones con el cliente.
 
 ## Ver en local
