@@ -35,50 +35,11 @@
   </header>
 
   <main>
-    <!-- Hero -->
-    <section class="hero" id="inicio">
-      <div class="hero-glow" aria-hidden="true"></div>
-      <div class="hero-inner">
-        <p class="eyebrow"><span class="dot"></span> Monterrey · Envíos a todo México</p>
-        <h1>Ilumina sin límites.<br /><span class="grad">Paga cero de luz.</span></h1>
-        <p class="lead">Luminarias solares, reflectores industriales, alumbrado público y paisajismo. Diseño, suministro e instalación para espacios residenciales, comerciales e industriales.</p>
-        <div class="hero-cta">
-          <a href="#catalogo" class="btn btn-primary">Ver catálogo</a>
-          <a href="#" class="btn btn-ghost js-wa" data-msg="Hola LB Solutions, quiero asesoría para mi proyecto." target="_blank" rel="noopener">
-            <svg class="ico" aria-hidden="true"><use href="#i-wa"/></svg> WhatsApp
-          </a>
-        </div>
-        <ul class="hero-stats">
-          <li><strong>100%</strong><span>Solar</span></li>
-          <li><strong>IP66</strong><span>Lluvia y polvo</span></li>
-          <li><strong>0 $</strong><span>Recibo de luz</span></li>
-        </ul>
-      </div>
-      <div class="hero-visual" aria-hidden="true">
-        <div class="lamp">
-          <div class="lamp-arm"></div>
-          <div class="lamp-head"></div>
-          <div class="lamp-beam"></div>
-          <div class="lamp-pole"></div>
-          <div class="lamp-panel"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Beneficios -->
-    <section class="perks" aria-label="Beneficios">
-      <div class="perk"><svg class="ico"><use href="#i-sun"/></svg><span>Se cargan con el sol</span></div>
-      <div class="perk"><svg class="ico"><use href="#i-moon"/></svg><span>Encendido automático</span></div>
-      <div class="perk"><svg class="ico"><use href="#i-remote"/></svg><span>Control remoto incluido</span></div>
-      <div class="perk"><svg class="ico"><use href="#i-truck"/></svg><span>Entrega inmediata</span></div>
-      <div class="perk"><svg class="ico"><use href="#i-shield"/></svg><span>Garantía y respaldo</span></div>
-    </section>
-
-    <!-- Historia al hacer scroll: del día a la noche -->
-    <section class="story" id="como-funciona" aria-label="Cómo funciona una luminaria solar">
+    <!-- Inicio: la lámpara de fondo pasa del día a la noche al hacer scroll -->
+    <section class="story" id="inicio" aria-label="LB Solutions: luminarias solares que se cargan de día y encienden solas de noche">
       <div class="story-sticky">
         <div class="story-scene" id="storyScene">
-          <img class="sc" src="assets/img/escena-dia.webp" alt="Luminaria solar LB Solutions de día, con el panel recibiendo sol" width="1920" height="1080" decoding="async" />
+          <img class="sc" src="assets/img/escena-dia.webp" alt="Luminaria solar con panel instalada en una calle residencial de Monterrey, de día" width="1920" height="1080" fetchpriority="high" decoding="async" />
           <img class="sc sc-dusk" src="assets/img/escena-atardecer.webp" alt="" width="1920" height="1080" decoding="async" />
           <div class="sc sc-dark" aria-hidden="true"></div>
           <img class="sc sc-night" src="assets/img/escena-noche.webp" alt="" width="1920" height="1080" decoding="async" />
@@ -88,19 +49,37 @@
         </div>
 
         <div class="story-ui">
-          <p class="eyebrow">Cómo funciona</p>
           <ol class="story-steps">
-            <li class="story-step is-active">
+            <li class="story-step story-intro is-active">
+              <p class="eyebrow"><span class="dot"></span> Monterrey · Envíos a todo México</p>
+              <h1>Ilumina sin límites.<br /><span class="grad">Paga cero de luz.</span></h1>
+              <p class="lead">Luminarias solares, reflectores industriales, alumbrado público y paisajismo. Diseño, suministro e instalación para espacios residenciales, comerciales e industriales.</p>
+              <div class="hero-cta">
+                <a href="#catalogo" class="btn btn-primary">Ver catálogo</a>
+                <a href="#" class="btn btn-ghost js-wa" data-msg="Hola LB Solutions, quiero asesoría para mi proyecto." target="_blank" rel="noopener">
+                  <svg class="ico" aria-hidden="true"><use href="#i-wa"/></svg> WhatsApp
+                </a>
+              </div>
+              <ul class="hero-stats">
+                <li><strong>100%</strong><span>Solar</span></li>
+                <li><strong>IP66</strong><span>Lluvia y polvo</span></li>
+                <li><strong>0 $</strong><span>Recibo de luz</span></li>
+              </ul>
+            </li>
+            <li class="story-step">
+              <p class="eyebrow">Cómo funciona</p>
               <span class="story-time">Día</span>
               <h2>Se carga con el sol</h2>
               <p>El panel convierte la luz del día en energía y la guarda en su batería.</p>
             </li>
             <li class="story-step">
+              <p class="eyebrow">Cómo funciona</p>
               <span class="story-time">Atardecer</span>
               <h2>Detecta la oscuridad</h2>
               <p>Cuando baja la luz, se prepara sola. Sin apagadores, sin cables y sin programar nada.</p>
             </li>
             <li class="story-step">
+              <p class="eyebrow">Cómo funciona</p>
               <span class="story-time">Noche</span>
               <h2>Enciende sola, toda la noche</h2>
               <p>Ilumina tu entrada, calle o terreno y no paga un peso de luz.</p>
@@ -121,7 +100,17 @@
         </div>
 
         <div class="story-progress" aria-hidden="true"><span></span><span></span><span></span></div>
+        <div class="scroll-hint" aria-hidden="true"><span></span>Desliza</div>
       </div>
+    </section>
+
+    <!-- Beneficios -->
+    <section class="perks" aria-label="Beneficios">
+      <div class="perk"><svg class="ico"><use href="#i-sun"/></svg><span>Se cargan con el sol</span></div>
+      <div class="perk"><svg class="ico"><use href="#i-moon"/></svg><span>Encendido automático</span></div>
+      <div class="perk"><svg class="ico"><use href="#i-remote"/></svg><span>Control remoto incluido</span></div>
+      <div class="perk"><svg class="ico"><use href="#i-truck"/></svg><span>Entrega inmediata</span></div>
+      <div class="perk"><svg class="ico"><use href="#i-shield"/></svg><span>Garantía y respaldo</span></div>
     </section>
 
     <!-- Catálogo -->

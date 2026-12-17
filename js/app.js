@@ -169,7 +169,7 @@
   $("#faqList").innerHTML = D.faq.map((f) => `<details class="reveal"><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join("");
 
   /* ---------- Historia: del día a la noche al hacer scroll ---------- */
-  const story = $("#como-funciona");
+  const story = $("#inicio.story");
   if (story && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
     const scene = $("#storyScene");
     const dusk = $(".sc-dusk", story), dark = $(".sc-dark", story), night = $(".sc-night", story);
@@ -182,9 +182,9 @@
     // Parpadeo al encender: [inicio del tramo (0–1), intensidad]; se mantiene cada valor (efecto de foco que arranca)
     const flicker = [[0, 0], [0.12, 0.55], [0.22, 0.08], [0.36, 0.85], [0.46, 0.25], [0.6, 1], [0.7, 0.75], [0.8, 1]];
     const lampOn = (p) => {
-      if (p < 0.6) return 0;
-      if (p >= 0.7) return 1;
-      const t = (p - 0.6) / 0.1;
+      if (p < 0.68) return 0;
+      if (p >= 0.77) return 1;
+      const t = (p - 0.68) / 0.09;
       let v = 0;
       for (const [k, val] of flicker) if (t >= k) v = val;
       return v;
@@ -210,24 +210,26 @@
       const on = lampOn(p);
       document.body.classList.toggle("in-story", r.top <= 1 && r.bottom >= innerHeight - 1);
 
-      dusk.style.opacity = ramp(0.28, 0.52, p);
-      dark.style.opacity = ramp(0.48, 0.6, p) * 0.55;
+      // Tramos: 0 intro · 1 día (carga) · 2 atardecer · 3 noche
+      dusk.style.opacity = ramp(0.42, 0.6, p);
+      dark.style.opacity = ramp(0.58, 0.68, p) * 0.55;
       night.style.opacity = on;
       bloom.style.opacity = on * 0.9;
-      glint.style.opacity = 1 - ramp(0.18, 0.36, p);
+      glint.style.opacity = 1 - ramp(0.3, 0.48, p);
 
-      const step = p < 0.33 ? 0 : p < 0.62 ? 1 : 2;
+      const step = p < 0.16 ? 0 : p < 0.42 ? 1 : p < 0.68 ? 2 : 3;
       if (step !== lastStep) {
         steps.forEach((el, i) => el.classList.toggle("is-active", i === step));
-        dots.forEach((el, i) => el.classList.toggle("on", i <= step));
+        dots.forEach((el, i) => el.classList.toggle("on", i < step));
+        story.classList.toggle("at-intro", step === 0);
         lastStep = step;
       }
 
       // Batería: carga de día, llena al atardecer, se usa un poco de noche
       let pct, label, ico;
-      if (p < 0.33) { pct = 20 + 80 * ramp(0, 0.3, p); label = pct >= 99.5 ? "Batería llena" : "Cargando"; ico = "sun"; }
+      if (p < 0.42) { pct = 20 + 80 * ramp(0.14, 0.4, p); label = pct >= 99.5 ? "Batería llena" : "Cargando"; ico = "sun"; }
       else if (on < 1) { pct = 100; label = "Batería llena"; ico = "moon"; }
-      else { pct = 100 - 12 * ramp(0.7, 1, p); label = "Encendida"; ico = "bulb"; }
+      else { pct = 100 - 12 * ramp(0.77, 1, p); label = "Encendida"; ico = "bulb"; }
       hudFill.style.width = pct + "%";
       hudPct.textContent = Math.round(pct) + "%";
       hudLabel.textContent = label;
