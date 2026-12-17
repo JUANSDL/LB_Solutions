@@ -1,0 +1,189 @@
+/* LB Solutions — lógica de la app */
+(() => {
+  const D = window.LB;
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const mxn = (n) => "$" + n.toLocaleString("es-MX");
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const wa = (msg) => `https://wa.me/${D.empresa.whatsapp}?text=${encodeURIComponent(msg)}`;
+  const icon = (id) => `<svg class="ico" aria-hidden="true"><use href="#i-${id}"/></svg>`;
+  const catName = (id) => (D.categorias.find((c) => c.id === id) || {}).nombre || "";
+
+  // Imagen con respaldo si no carga
+  const img = (src, alt, ph = "sun") =>
+    `<img src="${esc(src)}" alt="${esc(alt)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-ph="${ph}" />`;
+  document.addEventListener("error", (e) => {
+    const t = e.target;
+    if (t.tagName === "IMG" && t.dataset.ph) {
+      const d = document.createElement("div");
+      d.className = "ph";
+      d.innerHTML = icon(t.dataset.ph);
+      t.replaceWith(d);
+    }
+  }, true);
+
+  /* ---------- Enlaces globales ---------- */
+  $$(".js-wa").forEach((a) => { if (a.dataset.msg) a.href = wa(a.dataset.msg); });
+  $$(".js-ig").forEach((a) => (a.href = D.empresa.instagram));
+  $$(".js-phone").forEach((el) => (el.textContent = D.empresa.whatsappVisible));
+  $$(".js-iguser").forEach((el) => (el.textContent = D.empresa.instagramUser));
+  $("#year").textContent = new Date().getFullYear();
+
+  /* ---------- Catálogo ---------- */
+  const state = { cat: "todos", q: "" };
+  const chips = $("#chips");
+  chips.innerHTML = D.categorias
+    .map((c) => `<button class="chip" role="tab" data-cat="${c.id}" aria-selected="${c.id === state.cat}">${esc(c.nombre)}</button>`)
+    .join("");
+  chips.addEventListener("click", (e) => {
+    const b = e.target.closest(".chip");
+    if (!b) return;
+    state.cat = b.dataset.cat;
+    $$(".chip", chips).forEach((c) => c.setAttribute("aria-selected", c === b));
+    renderProducts();
+  });
+  $("#search").addEventListener("input", (e) => { state.q = e.target.value.trim().toLowerCase(); renderProducts(); });
+
+  const priceHTML = (p) =>
+    p.precio ? `<span class="price">${mxn(p.precio)}<small>MXN</small></span>` : `<span class="price quote">Cotizar</span>`;
+
+  function renderProducts() {
+    const list = D.productos.filter((p) => {
+      if (state.cat !== "todos" && p.categoria !== state.cat) return false;
+      if (!state.q) return true;
+      return [p.nombre, p.resumen, catName(p.categoria), ...(p.ideal || [])].join(" ").toLowerCase().includes(state.q);
+    });
+    $("#products").innerHTML = list
+      .map((p, i) => `
+        <button class="card" data-id="${p.id}" style="animation-delay:${i * 50}ms" aria-label="Ver ${esc(p.nombre)}">
+          <div class="card-media">
+            ${p.etiqueta ? `<span class="badge">${esc(p.etiqueta)}</span>` : ""}
+            ${img(p.img, p.nombre, p.categoria === "paisajismo" ? "leaf" : "sun")}
+          </div>
+          <div class="card-body">
+            <span class="card-cat">${esc(catName(p.categoria))}</span>
+            <h3>${esc(p.nombre)}</h3>
+            <p>${esc(p.resumen)}</p>
+            <span class="meta">${icon("sun")} ${esc(p.cobertura)}</span>
+            <div class="card-foot">${priceHTML(p)}<span class="card-go">${icon("arrow")}</span></div>
+          </div>
+        </button>`)
+      .join("");
+    $("#empty").hidden = list.length > 0;
+  }
+  $("#products").addEventListener("click", (e) => {
+    const c = e.target.closest(".card");
+    if (c) openSheet(c.dataset.id);
+  });
+  renderProducts();
+
+  /* ---------- Detalle de producto ---------- */
+  const sheet = $("#sheet");
+  let current = null, qty = 1;
+
+  function updateSheetWa() {
+    const p = current;
+    const total = p.precio ? ` (aprox. ${mxn(p.precio * qty)} MXN)` : "";
+    $("#qty").textContent = qty;
+    $("#sheetWa").href = wa(`Hola LB Solutions, me interesa: ${qty} x ${p.nombre}${total}. ¿Me pueden cotizar?`);
+  }
+  function openSheet(id) {
+    current = D.productos.find((p) => p.id === id);
+    if (!current) return;
+    qty = 1;
+    const p = current;
+    $("#sheetMedia").innerHTML = img(p.img, p.nombre, p.categoria === "paisajismo" ? "leaf" : "sun");
+    $("#sheetCat").textContent = catName(p.categoria);
+    $("#sheetTitle").textContent = p.nombre;
+    $("#sheetDesc").textContent = p.resumen;
+    $("#sheetPrice").innerHTML = p.precio ? `${mxn(p.precio)} <small>MXN · c/u</small>` : `<span class="price quote">Precio según proyecto</span>`;
+    $("#sheetSpecs").innerHTML = p.specs.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("");
+    $("#sheetIdeal").innerHTML = (p.ideal || []).map((t) => `<span>${esc(t)}</span>`).join("");
+    updateSheetWa();
+    sheet.showModal();
+    history.replaceState(null, "", `#producto-${p.id}`);
+  }
+  $("#qtyMinus").onclick = () => { qty = Math.max(1, qty - 1); updateSheetWa(); };
+  $("#qtyPlus").onclick = () => { qty = Math.min(999, qty + 1); updateSheetWa(); };
+  $("#sheetClose").onclick = () => sheet.close();
+  sheet.addEventListener("click", (e) => { if (e.target === sheet) sheet.close(); });
+  sheet.addEventListener("close", () => history.replaceState(null, "", "#catalogo"));
+  const deep = location.hash.match(/^#producto-(.+)$/);
+  if (deep) openSheet(deep[1]);
+
+  /* ---------- Calculadora ---------- */
+  const solares = D.productos
+    .filter((p) => p.categoria === "solar" && p.precio)
+    .map((p) => ({ ...p, m2: parseInt(p.cobertura.replace(/\D/g, ""), 10) }))
+    .sort((a, b) => b.m2 - a.m2); // mayor a menor
+
+  // Combinación más económica que cubre el área (3 modelos → búsqueda acotada)
+  function bestCombo(area) {
+    const [a, b, c] = solares;
+    let best = null;
+    for (let i = 0; i <= Math.ceil(area / a.m2); i++) {
+      for (let j = 0; j <= Math.ceil(area / b.m2); j++) {
+        const rest = area - i * a.m2 - j * b.m2;
+        const k = rest > 0 ? Math.ceil(rest / c.m2) : 0;
+        const cost = i * a.precio + j * b.precio + k * c.precio;
+        const n = i + j + k;
+        if (!best || cost < best.cost || (cost === best.cost && n < best.n)) best = { cost, n, q: [i, j, k] };
+        if (rest <= 0) break;
+      }
+    }
+    return best.q.map((q, idx) => ({ p: solares[idx], q })).filter((x) => x.q > 0);
+  }
+
+  const areaIn = $("#area"), areaRange = $("#areaRange");
+  function renderCalc() {
+    const area = Math.min(20000, Math.max(1, parseInt(areaIn.value, 10) || 1));
+    const combo = bestCombo(area);
+    const total = combo.reduce((s, x) => s + x.q * x.p.precio, 0);
+    const units = combo.reduce((s, x) => s + x.q, 0);
+    $("#calcResult").innerHTML =
+      combo.map((x) => `<div class="combo"><span><strong>${x.q} ×</strong> ${esc(x.p.nombre)}<span class="meta">${x.p.m2} m² c/u</span></span><span>${mxn(x.q * x.p.precio)}</span></div>`).join("") +
+      `<div class="combo-total"><span class="muted">${units} luminaria${units > 1 ? "s" : ""} · ${area.toLocaleString("es-MX")} m²</span><strong>${mxn(total)}</strong></div>`;
+    const detalle = combo.map((x) => `${x.q} x ${x.p.nombre}`).join(", ");
+    $("#calcWa").href = wa(`Hola LB Solutions, quiero iluminar aprox. ${area} m². La calculadora sugiere: ${detalle} (aprox. ${mxn(total)} MXN). ¿Me pueden asesorar?`);
+  }
+  areaRange.addEventListener("input", () => { areaIn.value = areaRange.value; renderCalc(); });
+  areaIn.addEventListener("input", () => { areaRange.value = Math.min(2000, areaIn.value || 0); renderCalc(); });
+  renderCalc();
+
+  /* ---------- Servicios, proyectos, pasos, FAQ ---------- */
+  $("#services").innerHTML = D.servicios
+    .map((s) => `<article class="service reveal"><div class="service-ico">${icon(s.icono)}</div><h3>${esc(s.titulo)}</h3><p>${esc(s.texto)}</p></article>`)
+    .join("");
+
+  $("#projects").innerHTML = D.proyectos
+    .map((p) => `
+      <a class="project reveal" href="${esc(p.url)}" target="_blank" rel="noopener" aria-label="${esc(p.titulo)} (abre Instagram)">
+        ${img(p.img, p.titulo)}
+        ${p.video ? `<span class="play">${icon("play")}</span>` : ""}
+        <div class="project-info"><small>${esc(p.lugar)}</small><strong>${esc(p.titulo)}</strong></div>
+      </a>`)
+    .join("");
+
+  $("#steps").innerHTML = D.pasos.map((s) => `<li class="reveal"><strong>${esc(s.titulo)}</strong><p>${esc(s.texto)}</p></li>`).join("");
+
+  $("#faqList").innerHTML = D.faq.map((f) => `<details class="reveal"><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join("");
+
+  /* ---------- Animaciones y navegación activa ---------- */
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((en) => { if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); } });
+  }, { threshold: 0.12 });
+  $$(".reveal").forEach((el) => io.observe(el));
+
+  const topbar = $("#topbar");
+  const navLinks = $$(".topnav a, .bottomnav a");
+  const sections = ["inicio", "catalogo", "calculadora", "servicios", "proyectos", "contacto"].map((id) => document.getElementById(id));
+  function onScroll() {
+    topbar.classList.toggle("scrolled", scrollY > 8);
+    const y = scrollY + innerHeight * 0.35;
+    let cur = "inicio";
+    sections.forEach((s) => { if (s && s.offsetTop <= y) cur = s.id; });
+    navLinks.forEach((a) => a.classList.toggle("active", a.getAttribute("href") === "#" + cur));
+  }
+  addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
+})();

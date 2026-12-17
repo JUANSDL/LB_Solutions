@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>LB Solutions | Iluminación solar y paisajismo en Monterrey</title>
+  <meta name="description" content="Luminarias solares, reflectores industriales, alumbrado público y pasto sintético. Diseño, suministro e instalación en Monterrey. Envíos a toda la República." />
+  <meta name="theme-color" content="#0b1210" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="assets/icon-192.png" />
+  <meta property="og:title" content="LB Solutions | Iluminación y paisajismo" />
+  <meta property="og:description" content="Diseño, suministro e instalación. Residencial · Comercial · Industrial." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!-- Encabezado -->
+  <header class="topbar" id="topbar">
+    <a href="#inicio" class="brand" aria-label="LB Solutions, inicio">
+      <img src="assets/logo.svg" alt="" width="36" height="36" />
+      <span class="brand-text"><strong>LB Solutions</strong><small>Iluminación y paisajismo</small></span>
+    </a>
+    <nav class="topnav" aria-label="Principal">
+      <a href="#catalogo">Catálogo</a>
+      <a href="#calculadora">Calculadora</a>
+      <a href="#servicios">Servicios</a>
+      <a href="#proyectos">Proyectos</a>
+      <a href="#contacto">Contacto</a>
+    </nav>
+    <a class="btn btn-sm btn-primary js-wa" data-msg="Hola LB Solutions, me gustaría una cotización." href="#" target="_blank" rel="noopener">Cotizar</a>
+  </header>
+
+  <main>
+    <!-- Hero -->
+    <section class="hero" id="inicio">
+      <div class="hero-glow" aria-hidden="true"></div>
+      <div class="hero-inner">
+        <p class="eyebrow"><span class="dot"></span> Monterrey · Envíos a todo México</p>
+        <h1>Ilumina sin límites.<br /><span class="grad">Paga cero de luz.</span></h1>
+        <p class="lead">Luminarias solares, reflectores industriales, alumbrado público y paisajismo. Diseño, suministro e instalación para espacios residenciales, comerciales e industriales.</p>
+        <div class="hero-cta">
+          <a href="#catalogo" class="btn btn-primary">Ver catálogo</a>
+          <a href="#" class="btn btn-ghost js-wa" data-msg="Hola LB Solutions, quiero asesoría para mi proyecto." target="_blank" rel="noopener">
+            <svg class="ico" aria-hidden="true"><use href="#i-wa"/></svg> WhatsApp
+          </a>
+        </div>
+        <ul class="hero-stats">
+          <li><strong>100%</strong><span>Solar</span></li>
+          <li><strong>IP66</strong><span>Lluvia y polvo</span></li>
+          <li><strong>0 $</strong><span>Recibo de luz</span></li>
+        </ul>
+      </div>
+      <div class="hero-visual" aria-hidden="true">
+        <div class="lamp">
+          <div class="lamp-head"></div>
+          <div class="lamp-beam"></div>
+          <div class="lamp-pole"></div>
+          <div class="lamp-panel"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Beneficios -->
+    <section class="perks" aria-label="Beneficios">
+      <div class="perk"><svg class="ico"><use href="#i-sun"/></svg><span>Se cargan con el sol</span></div>
+      <div class="perk"><svg class="ico"><use href="#i-moon"/></svg><span>Encendido automático</span></div>
+      <div class="perk"><svg class="ico"><use href="#i-remote"/></svg><span>Control remoto incluido</span></div>
+      <div class="perk"><svg class="ico"><use href="#i-truck"/></svg><span>Entrega inmediata</span></div>
+      <div class="perk"><svg class="ico"><use href="#i-shield"/></svg><span>Garantía y respaldo</span></div>
+    </section>
+
+    <!-- Catálogo -->
+    <section class="section" id="catalogo">
+      <div class="section-head">
+        <p class="eyebrow">Catálogo</p>
+        <h2>Productos y soluciones</h2>
+        <p class="muted">Precios en MXN. Toca un producto para ver detalles y cotizar por WhatsApp.</p>
+      </div>
+      <div class="catalog-tools">
+        <div class="chips" role="tablist" id="chips"></div>
+        <label class="search">
+          <svg class="ico" aria-hidden="true"><use href="#i-search"/></svg>
+          <input type="search" id="search" placeholder="Buscar producto…" aria-label="Buscar producto" />
+        </label>
+      </div>
+      <div class="grid products" id="products"></div>
+      <p class="empty" id="empty" hidden>No encontramos productos con ese filtro.</p>
+    </section>
+
+    <!-- Calculadora -->
+    <section class="section calc-wrap" id="calculadora">
+      <div class="calc">
+        <div class="calc-copy">
+          <p class="eyebrow">Herramienta</p>
+          <h2>¿Qué luminaria necesito?</h2>
+          <p class="muted">Indica el área aproximada que quieres iluminar y te sugerimos la combinación de luminarias solares.</p>
+        </div>
+        <form class="calc-form" id="calcForm" onsubmit="return false">
+          <label for="area">Área a iluminar</label>
+          <div class="range-row">
+            <input type="range" id="areaRange" min="20" max="2000" step="10" value="300" aria-label="Área en metros cuadrados" />
+            <div class="area-input"><input type="number" id="area" min="1" max="100000" value="300" inputmode="numeric" /><span>m²</span></div>
+          </div>
+          <div class="calc-result" id="calcResult" aria-live="polite"></div>
+          <a href="#" class="btn btn-primary btn-block js-wa" id="calcWa" target="_blank" rel="noopener">Cotizar esta combinación</a>
+          <p class="fine">Estimación orientativa basada en la cobertura de cada modelo. Te confirmamos con una asesoría.</p>
+        </form>
+      </div>
+    </section>
+
+    <!-- Servicios -->
+    <section class="section" id="servicios">
+      <div class="section-head">
+        <p class="eyebrow">Qué hacemos</p>
+        <h2>Soluciones para espacios y proyectos</h2>
+      </div>
+      <div class="grid services" id="services"></div>
+      <div class="segments">
+        <span>Residencial</span><span>Comercial</span><span>Industrial</span><span>Ranchos</span><span>Vialidades</span>
+      </div>
+    </section>
+
+    <!-- Proyectos -->
+    <section class="section" id="proyectos">
+      <div class="section-head row">
+        <div>
+          <p class="eyebrow">Proyectos</p>
+          <h2>Instalaciones reales</h2>
+          <p class="muted">No vendemos promesas, vendemos iluminación que sí funciona.</p>
+        </div>
+        <a class="btn btn-ghost btn-sm js-ig" href="#" target="_blank" rel="noopener"><svg class="ico"><use href="#i-ig"/></svg> Ver más</a>
+      </div>
+      <div class="projects" id="projects"></div>
+    </section>
+
+    <!-- Proceso -->
+    <section class="section" id="proceso">
+      <div class="section-head">
+        <p class="eyebrow">Cómo trabajamos</p>
+        <h2>Nosotros nos encargamos de todo</h2>
+      </div>
+      <ol class="steps" id="steps"></ol>
+    </section>
+
+    <!-- FAQ -->
+    <section class="section" id="faq">
+      <div class="section-head">
+        <p class="eyebrow">Preguntas frecuentes</p>
+        <h2>Resolvemos tus dudas</h2>
+      </div>
+      <div class="faq" id="faqList"></div>
+    </section>
+
+    <!-- Contacto -->
+    <section class="section" id="contacto">
+      <div class="contact-card">
+        <div>
+          <p class="eyebrow">Contacto</p>
+          <h2>¿Tienes un proyecto en puerta?</h2>
+          <p class="muted">Mándanos mensaje y cotizamos tu proyecto. Cobertura en Monterrey y área metropolitana, envíos a toda la República.</p>
+        </div>
+        <div class="contact-actions">
+          <a class="contact-item js-wa" data-msg="Hola LB Solutions, me gustaría una cotización." href="#" target="_blank" rel="noopener">
+            <svg class="ico"><use href="#i-wa"/></svg>
+            <span><small>WhatsApp</small><strong class="js-phone"></strong></span>
+          </a>
+          <a class="contact-item js-ig" href="#" target="_blank" rel="noopener">
+            <svg class="ico"><use href="#i-ig"/></svg>
+            <span><small>Instagram</small><strong class="js-iguser"></strong></span>
+          </a>
+          <div class="contact-item static">
+            <svg class="ico"><use href="#i-pin"/></svg>
+            <span><small>Cobertura</small><strong>Monterrey y área metropolitana</strong></span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <img src="assets/logo.svg" alt="" width="28" height="28" />
+    <p>© <span id="year"></span> LB Solutions · Iluminación y paisajismo</p>
+  </footer>
+
+  <!-- Navegación inferior (móvil) -->
+  <nav class="bottomnav" aria-label="Navegación rápida">
+    <a href="#inicio" data-sec="inicio"><svg class="ico"><use href="#i-home"/></svg><span>Inicio</span></a>
+    <a href="#catalogo" data-sec="catalogo"><svg class="ico"><use href="#i-grid"/></svg><span>Catálogo</span></a>
+    <a href="#calculadora" data-sec="calculadora"><svg class="ico"><use href="#i-calc"/></svg><span>Calcular</span></a>
+    <a href="#proyectos" data-sec="proyectos"><svg class="ico"><use href="#i-image"/></svg><span>Proyectos</span></a>
+    <a href="#contacto" data-sec="contacto"><svg class="ico"><use href="#i-chat"/></svg><span>Contacto</span></a>
+  </nav>
+
+  <!-- Botón flotante WhatsApp -->
+  <a class="fab js-wa" data-msg="Hola LB Solutions, me gustaría una cotización." href="#" target="_blank" rel="noopener" aria-label="Escríbenos por WhatsApp">
+    <svg class="ico"><use href="#i-wa"/></svg>
+  </a>
+
+  <!-- Detalle de producto -->
+  <dialog class="sheet" id="sheet" aria-labelledby="sheetTitle">
+    <button class="sheet-close" id="sheetClose" aria-label="Cerrar"><svg class="ico"><use href="#i-x"/></svg></button>
+    <div class="sheet-media" id="sheetMedia"></div>
+    <div class="sheet-body">
+      <p class="eyebrow" id="sheetCat"></p>
+      <h3 id="sheetTitle"></h3>
+      <p class="muted" id="sheetDesc"></p>
+      <div class="sheet-price" id="sheetPrice"></div>
+      <dl class="specs" id="sheetSpecs"></dl>
+      <div class="ideal" id="sheetIdeal"></div>
+      <div class="qty-row">
+        <span>Cantidad</span>
+        <div class="qty">
+          <button type="button" id="qtyMinus" aria-label="Menos">−</button>
+          <output id="qty">1</output>
+          <button type="button" id="qtyPlus" aria-label="Más">+</button>
+        </div>
+      </div>
+      <a href="#" class="btn btn-primary btn-block" id="sheetWa" target="_blank" rel="noopener"><svg class="ico"><use href="#i-wa"/></svg> Cotizar por WhatsApp</a>
+    </div>
+  </dialog>
+
+  <!-- Iconos -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+      <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></symbol>
+      <symbol id="i-remote" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="7" y="2" width="10" height="20" rx="3"/><circle cx="12" cy="7" r="1.5"/><path d="M10 12h4M10 15h4M10 18h4"/></symbol>
+      <symbol id="i-truck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 4h13v12H1zM14 8h4l4 4v4h-8z"/><circle cx="5.5" cy="18.5" r="2"/><circle cx="17.5" cy="18.5" r="2"/></symbol>
+      <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></symbol>
+      <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+      <symbol id="i-factory" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M2 20V9l6 4V9l6 4V4h6v16z"/><path d="M6 17h2M11 17h2M16 17h2"/></symbol>
+      <symbol id="i-leaf" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.5 19 2c1 2 2 4.2 2 8 0 5.5-4.8 10-10 10z"/><path d="M2 21c0-3 1.9-5.4 5.1-6"/></symbol>
+      <symbol id="i-wrench" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0 5 5L22 14l-8 8-2.3-2.3a4 4 0 0 0-5-5L2 10l8-8z" transform="scale(.9) translate(1 1)"/></symbol>
+      <symbol id="i-wa" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></symbol>
+      <symbol id="i-ig" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></symbol>
+      <symbol id="i-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+      <symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"/></symbol>
+      <symbol id="i-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></symbol>
+      <symbol id="i-calc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="4" y="2" width="16" height="20" rx="3"/><path d="M8 6h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15v3M8 18h.01M12 18h.01"/></symbol>
+      <symbol id="i-image" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></symbol>
+      <symbol id="i-chat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.8 7L4 20l1.2-4.4A8 8 0 1 1 21 12z"/></symbol>
+      <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+      <symbol id="i-play" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></symbol>
+      <symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    </defs>
+  </svg>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
