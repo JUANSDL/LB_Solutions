@@ -202,6 +202,36 @@ export async function deleteCliente(id) {
   await q(sb.from("clientes").delete().eq("id", id));
 }
 
+/* ---------- Catálogo ----------
+   Filas {id, datos, visible}: reemplazan al producto de js/data.js con el mismo id
+   o agregan uno nuevo. Ver LB.aplicarCatalogo en js/data.js. */
+export async function listProductos() {
+  if (DEMO) return load().productos || [];
+  return q(sb.from("productos").select("id,datos,visible,created_at").order("created_at"));
+}
+export async function saveProducto(id, datos, visible = true) {
+  if (DEMO) {
+    const s = load();
+    s.productos = s.productos || [];
+    const i = s.productos.findIndex((p) => p.id === id);
+    const fila = { id, datos, visible, created_at: i >= 0 ? s.productos[i].created_at : new Date().toISOString() };
+    if (i >= 0) s.productos[i] = fila; else s.productos.push(fila);
+    save(s); return fila;
+  }
+  return q(sb.from("productos").upsert({ id, datos, visible }).select().single());
+}
+export async function deleteProducto(id) {
+  if (DEMO) { const s = load(); s.productos = (s.productos || []).filter((p) => p.id !== id); save(s); return; }
+  await q(sb.from("productos").delete().eq("id", id));
+}
+// Sube una foto ya reducida (Blob webp). Devuelve la URL pública.
+export async function subirFoto(blob, id) {
+  if (DEMO) return new Promise((res) => { const r = new FileReader(); r.onload = () => res(r.result); r.readAsDataURL(blob); });
+  const ruta = `${id}-${Date.now()}.${blob.type === "image/webp" ? "webp" : "jpg"}`;
+  await q(sb.storage.from("catalogo").upload(ruta, blob, { contentType: blob.type, upsert: true }));
+  return sb.storage.from("catalogo").getPublicUrl(ruta).data.publicUrl;
+}
+
 /* ---------- Ajustes ---------- */
 export async function getAjustes() {
   if (DEMO) return { ...AJUSTES_BASE, ...load().ajustes };

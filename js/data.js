@@ -1,7 +1,9 @@
 /* ==========================================================
    LB Solutions — Contenido editable
    Todo el texto, productos, precios y fotos de la app viven aquí.
-   Para actualizar el catálogo basta con editar este archivo.
+   El catálogo de aquí es la base: desde el centro de control
+   (Ajustes → Catálogo) se pueden cambiar precios, textos y fotos,
+   ocultar productos o agregar nuevos sin tocar este archivo.
    ========================================================== */
 
 const IG = "https://www.instagram.com/lbsolutions2/";
@@ -339,3 +341,45 @@ window.LB = {
     },
   ],
 };
+
+/* ---------- Catálogo editable desde el centro de control ----------
+   Las filas guardadas ({id, datos, visible}) reemplazan al producto con el
+   mismo id o se agregan al final. LB.catalogoCompleto incluye los ocultos. */
+(() => {
+  const LB = window.LB;
+  LB.productosBase = LB.productos.map((p) => ({ ...p }));
+
+  LB.aplicarCatalogo = (filas = []) => {
+    const porId = new Map(filas.map((f) => [f.id, f]));
+    const lista = LB.productosBase.map((p) => {
+      const f = porId.get(p.id);
+      return f ? { ...p, ...f.datos, id: p.id, visible: f.visible !== false, editado: true } : { ...p, visible: true };
+    });
+    for (const f of filas) {
+      if (!LB.productosBase.some((p) => p.id === f.id)) lista.push({ specs: [], ideal: [], ...f.datos, id: f.id, visible: f.visible !== false, nuevo: true });
+    }
+    LB.catalogoCompleto = lista;
+    LB.productos = lista.filter((p) => p.visible);
+    return LB.productos;
+  };
+  LB.aplicarCatalogo();
+
+  // Sitio público: lee el catálogo guardado (Supabase o, en modo demostración, este navegador)
+  LB.cargarCatalogo = async () => {
+    let filas = [];
+    try {
+      const { SUPABASE_URL: url, SUPABASE_ANON_KEY: key } = await import("../admin/config.js");
+      if (url && key) {
+        const r = await fetch(`${url.replace(/\/$/, "")}/rest/v1/productos?select=id,datos,visible&order=created_at`, { headers: { apikey: key } });
+        if (!r.ok) throw new Error(r.status);
+        filas = await r.json();
+      } else {
+        filas = (JSON.parse(localStorage.getItem("lb-demo-db") || "{}").productos) || [];
+      }
+    } catch (e) {
+      console.warn("Catálogo: se usa el de js/data.js", e);
+      return LB.productos;
+    }
+    return LB.aplicarCatalogo(filas);
+  };
+})();

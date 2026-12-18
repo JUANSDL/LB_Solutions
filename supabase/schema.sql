@@ -1,6 +1,6 @@
 -- ==========================================================
 -- LB Solutions · Centro de control
--- Esquema de Supabase: clientes, cotizaciones, pedidos y ajustes.
+-- Esquema de Supabase: clientes, cotizaciones, pedidos, ajustes y catálogo.
 --
 -- Cómo usarlo: en tu proyecto de Supabase abre SQL Editor,
 -- pega todo este archivo y pulsa Run. Se puede volver a ejecutar.
@@ -125,6 +125,47 @@ create table if not exists public.ajustes (
 );
 alter table public.ajustes enable row level security;
 insert into public.ajustes (id) values (1) on conflict (id) do nothing;
+
+-- ---------- Catálogo editable ----------
+-- Cada fila guarda un producto editado desde Ajustes → Catálogo.
+-- id = el mismo id de js/data.js (se reemplaza ese producto) o uno nuevo (producto agregado).
+-- datos = {nombre, categoria, resumen, precio, cobertura, etiqueta, img, specs, ideal}
+create table if not exists public.productos (
+  id text primary key,
+  datos jsonb not null default '{}'::jsonb,
+  visible boolean not null default true,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+alter table public.productos enable row level security;
+drop trigger if exists productos_updated on public.productos;
+create trigger productos_updated before update on public.productos
+  for each row execute function public.tocar_updated_at();
+
+-- El sitio público lee el catálogo sin iniciar sesión
+drop policy if exists "catalogo publico" on public.productos;
+create policy "catalogo publico" on public.productos
+  for select to anon, authenticated using (true);
+drop policy if exists "admins productos" on public.productos;
+create policy "admins productos" on public.productos
+  for all to authenticated using (public.es_admin()) with check (public.es_admin());
+grant select on public.productos to anon;
+grant select, insert, update, delete on public.productos to authenticated;
+
+-- Fotos del catálogo (públicas para ver, solo administradores suben)
+insert into storage.buckets (id, name, public)
+values ('catalogo', 'catalogo', true)
+on conflict (id) do update set public = true;
+
+drop policy if exists "admins suben fotos" on storage.objects;
+create policy "admins suben fotos" on storage.objects
+  for insert to authenticated with check (bucket_id = 'catalogo' and public.es_admin());
+drop policy if exists "admins cambian fotos" on storage.objects;
+create policy "admins cambian fotos" on storage.objects
+  for update to authenticated using (bucket_id = 'catalogo' and public.es_admin());
+drop policy if exists "admins borran fotos" on storage.objects;
+create policy "admins borran fotos" on storage.objects
+  for delete to authenticated using (bucket_id = 'catalogo' and public.es_admin());
 
 -- ---------- Permisos: solo administradores ----------
 drop policy if exists "admins clientes" on public.clientes;

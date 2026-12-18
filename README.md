@@ -9,7 +9,7 @@ Sitio estático (HTML + CSS + JS, sin build) publicado en GitHub Pages.
 |---|---|
 | `index.html` | Estructura de la página |
 | `css/styles.css` | Estilos según la Guía de Identidad Visual 2026: paleta oficial (Dorado, Perla, Verdes), Outfit + DM Sans y los arcos del lenguaje gráfico, todo en `:root` |
-| `js/data.js` | **Todo el contenido**: productos, precios, fotos, servicios, proyectos, FAQ y contacto |
+| `js/data.js` | **Todo el contenido**: productos, precios, fotos, servicios, proyectos, FAQ y contacto. El catálogo de aquí es la base; los cambios hechos en el panel (Ajustes → Catálogo) se aplican encima |
 | `js/app.js` | Lógica: filtros del catálogo, ficha de producto, calculadora y enlaces a WhatsApp |
 | `assets/brand/` | Logo de la guía de marca en PNG transparente: `logo-horizontal` (para fondo oscuro), `logo-horizontal-claro` (para fondo claro), `simbolo` y `favicon-64`. Íconos de la app en `assets/icon-192/512.png` |
 | `assets/img/` | Fotos de productos y proyectos, y las 3 escenas de la sección "Cómo funciona" (`escena-dia`, `escena-atardecer`, `escena-noche`, 1920×1080 WebP) |
@@ -20,6 +20,8 @@ Sitio estático (HTML + CSS + JS, sin build) publicado en GitHub Pages.
 ## Centro de control (admin/)
 
 Panel privado en `/admin/` para crear cotizaciones y pedidos, llevar clientes y descargar los PDF con la identidad de la marca (`admin/documento.html`, se guarda con *Imprimir → Guardar como PDF*).
+
+En **Ajustes → Catálogo** el cliente cambia precio, nombre, descripción, dato destacado, etiqueta, especificaciones y foto de cada producto, oculta productos o agrega nuevos. Se guarda en la tabla `productos` (lectura pública) y las fotos en el bucket `catalogo` de Supabase Storage; el sitio los lee al cargar. *Restaurar original* vuelve a lo que dice `js/data.js`.
 
 Mientras `admin/config.js` esté vacío funciona en **modo demostración** (datos solo en el navegador). Para conectarlo a Supabase:
 
@@ -35,7 +37,7 @@ Mientras `admin/config.js` esté vacío funciona en **modo demostración** (dato
 6. En **Authentication → URL Configuration** pon como *Site URL* `https://juansdl.github.io/LB_Solutions/admin/` (para el correo de "olvidé mi contraseña").
 7. Copia *Project URL* y la clave *anon / publishable* de **Project Settings → API** en `admin/config.js` y súbelo.
 
-La clave anon es pública por diseño: los datos los protege la seguridad por filas (RLS) del esquema, que solo deja leer y escribir a usuarios de la tabla `administradores`. Los datos bancarios se capturan en **Ajustes** del panel y viven en la base de datos, no en el código.
+La clave anon es pública por diseño: los datos los protege la seguridad por filas (RLS) del esquema, que solo deja leer y escribir a usuarios de la tabla `administradores` (la única tabla que cualquiera puede leer es `productos`, porque es el catálogo público). Los datos bancarios se capturan en **Ajustes** del panel y viven en la base de datos, no en el código.
 
 ## Pendiente
 

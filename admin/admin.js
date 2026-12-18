@@ -8,7 +8,8 @@ const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const icon = (n) => `<svg class="ico"><use href="#i-${n}"/></svg>`;
 const view = $("#view");
-const CATALOGO = (window.LB?.productos || []).filter((p) => p.precio);
+const LB = window.LB;
+const catalogo = () => LB.productos.filter((p) => p.precio);
 const NOMBRE = { cotizacion: "Cotización", pedido: "Pedido" };
 
 let dirty = false;
@@ -115,6 +116,7 @@ async function enter(user) {
   $("#app").hidden = false;
   $("#userEmail").textContent = user.email || "";
   ajustes = await db.getAjustes().catch(() => ({ ...db.AJUSTES_BASE }));
+  LB.aplicarCatalogo(await db.listProductos().catch(() => []));
   if (!location.hash.startsWith("#/")) location.replace("#/inicio");
   else route();
 }
@@ -143,6 +145,7 @@ async function route() {
     else if (r === "nuevo") await renderEditor(null, a === "pedido" ? "pedido" : "cotizacion");
     else if (r === "doc") await renderEditor(a);
     else if (r === "clientes") await renderClientes();
+    else if (r === "ajustes" && a === "catalogo") await renderCatalogo();
     else if (r === "ajustes") await renderAjustes();
     else await renderInicio();
   } catch (err) {
@@ -153,7 +156,7 @@ async function route() {
 }
 document.addEventListener("click", async (e) => {
   if (e.target.closest("[data-logout]")) logout();
-  if (e.target.closest("[data-reset-demo]") && (await confirmar("Se borrarán los datos de prueba de este navegador.", "Reiniciar", true))) { db.resetDemo(); ajustes = await db.getAjustes(); route(); }
+  if (e.target.closest("[data-reset-demo]") && (await confirmar("Se borrarán los datos de prueba de este navegador.", "Reiniciar", true))) { db.resetDemo(); ajustes = await db.getAjustes(); LB.aplicarCatalogo([]); route(); }
 });
 
 /* ---------- Inicio ---------- */
@@ -301,7 +304,7 @@ async function renderEditor(id, tipoNuevo) {
           <div class="add-row">
             <select id="catPick" aria-label="Agregar producto del catálogo">
               <option value="">Agregar producto del catálogo…</option>
-              ${CATALOGO.map((p, i) => `<option value="${i}">${esc(p.nombre)} · ${db.mxn(p.precio)}</option>`).join("")}
+              ${catalogo().map((p, i) => `<option value="${i}">${esc(p.nombre)} · ${db.mxn(p.precio)}</option>`).join("")}
             </select>
             <button class="btn btn-ghost" type="button" id="addFree">${icon("plus")}Concepto libre</button>
           </div>
@@ -405,10 +408,10 @@ async function renderEditor(id, tipoNuevo) {
     partidas.splice(+b.dataset.del, 1); dirty = true; pintaItems();
   });
   $("#catPick").addEventListener("change", (e) => {
-    const p = CATALOGO[e.target.value]; if (!p) return;
+    const p = catalogo()[e.target.value]; if (!p) return;
     const sp = Object.fromEntries(p.specs || []);
     const detalle = [sp.Potencia && `Potencia ${sp.Potencia}`, sp.Cobertura, sp.Lúmenes, sp["Altura recomendada"] && `Altura ${sp["Altura recomendada"]}`, sp.Incluye && `Incluye ${sp.Incluye.toLowerCase()}`].filter(Boolean).join(" · ");
-    partidas.push({ descripcion: p.nombre, detalle, cantidad: 1, unidad: "pza", precio: p.precio, descuento: 0 });
+    partidas.push({ descripcion: p.nombre, detalle: detalle || p.resumen || "", cantidad: 1, unidad: "pza", precio: p.precio, descuento: 0 });
     e.target.value = ""; dirty = true; pintaItems();
     $$("#items .item").at(-1)?.querySelector("[data-k=cantidad]")?.focus();
   });
@@ -523,11 +526,11 @@ async function renderClientes() {
     const res = clientes.filter((c) => `${c.nombre} ${c.empresa || ""} ${c.telefono || ""}`.toLowerCase().includes(t.toLowerCase()));
     $("#lista").innerHTML = res.length
       ? res.map((c) => { const r = resumen(c.id); return `
-        <button class="row" type="button" data-id="${c.id}" style="grid-template-columns:1.4fr 1fr 1fr auto;text-align:left;cursor:pointer;color:inherit">
-          <span class="who"><strong>${esc(c.nombre)}</strong><small>${esc(c.empresa || c.ciudad || "")}</small></span>
-          <span class="date">${esc(c.telefono || "")}</span>
-          <span class="date">${r.n} documento${r.n === 1 ? "" : "s"}</span>
-          <span class="amount">${db.mxn(r.total)}</span>
+        <button class="row cli-row" type="button" data-id="${c.id}">
+          <span class="who"><strong>${esc(c.nombre)}</strong><small>${esc(c.empresa || c.ciudad || "Sin empresa")}</small></span>
+          <span class="tel">${c.telefono ? icon("wa") + esc(c.telefono) : "Sin teléfono"}</span>
+          <span class="docs">${r.n} documento${r.n === 1 ? "" : "s"}</span>
+          <span class="amount">${db.mxn(r.total)}<small>en pedidos</small></span>
         </button>`; }).join("")
       : `<div class="empty">${clientes.length ? "Sin resultados." : "Los clientes se guardan solos al crear una cotización o pedido."}</div>`;
   };
@@ -579,6 +582,7 @@ async function renderAjustes() {
   const t = (k, l) => `<label class="field"><span>${l}</span><textarea name="${k}" rows="3">${esc(a[k])}</textarea></label>`;
   view.innerHTML = `${mobileTop()}${demoBar()}
     <div class="page-head"><div><p class="eyebrow">Aparecen en tus PDF</p><h1>Ajustes</h1></div></div>
+    ${ajTabs("empresa")}
     <form id="ajForm">
       <section class="panel"><h2>Empresa</h2><div class="grid-2">
         ${f("empresa", "Nombre comercial")}${f("giro", "Giro (línea bajo el logo)")}${f("ciudad", "Ciudad")}${f("telefono", "Teléfono")}${f("email", "Correo", 'type="email"')}${f("instagram", "Instagram")}${f("responsable", "Responsable que firma")}${f("cargo", "Cargo")}
@@ -603,6 +607,133 @@ async function renderAjustes() {
     try { await db.saveAjustes(datos); ajustes = { ...db.AJUSTES_BASE, ...datos }; dirty = false; toast("Ajustes guardados"); }
     catch (err) { toast(err.message, true); }
   });
+}
+
+/* ---------- Ajustes → Catálogo (se ve en el sitio público) ---------- */
+const ajTabs = (act) => `<nav class="tabs" aria-label="Secciones de ajustes">
+  <a href="#/ajustes" class="${act === "empresa" ? "on" : ""}">${icon("gear")}Empresa y documentos</a>
+  <a href="#/ajustes/catalogo" class="${act === "catalogo" ? "on" : ""}">${icon("box")}Catálogo</a></nav>`;
+const fotoSrc = (src) => (!src ? "" : /^(https?:|data:|blob:)/.test(src) ? src : "../" + src);
+const catNombre = (id) => (LB.categorias.find((c) => c.id === id) || {}).nombre || "Sin categoría";
+const slug = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "producto";
+
+async function renderCatalogo() {
+  LB.aplicarCatalogo(await db.listProductos());
+  const lista = LB.catalogoCompleto;
+  const ocultos = lista.filter((p) => !p.visible).length;
+  view.innerHTML = `${mobileTop()}${demoBar()}
+    <div class="page-head">
+      <div><p class="eyebrow">Se ve en tu sitio web</p><h1>Ajustes</h1></div>
+      <div class="head-actions"><button class="btn btn-primary" type="button" id="newProd">${icon("plus")}Agregar producto</button></div>
+    </div>
+    ${ajTabs("catalogo")}
+    <p class="hint">Cambia precios, nombres, descripciones y fotos. Los cambios aparecen en el sitio y en el selector de productos de tus cotizaciones. ${lista.length} productos${ocultos ? ` · ${ocultos} oculto${ocultos > 1 ? "s" : ""}` : ""}.</p>
+    <div class="toolbar"><label class="search">${icon("search")}<input type="search" placeholder="Buscar producto" aria-label="Buscar producto" /></label></div>
+    <div class="list" id="lista"></div>`;
+  const pinta = (t = "") => {
+    const res = lista.filter((p) => `${p.nombre} ${catNombre(p.categoria)}`.toLowerCase().includes(t.toLowerCase()));
+    $("#lista").innerHTML = res.length
+      ? res.map((p) => `
+        <button class="row prod-row${p.visible ? "" : " off"}" type="button" data-id="${esc(p.id)}">
+          <span class="thumb">${p.img ? `<img src="${esc(fotoSrc(p.img))}" alt="" loading="lazy" />` : icon("box")}</span>
+          <span class="who"><strong>${esc(p.nombre)}</strong><small>${esc(catNombre(p.categoria))}${p.cobertura ? " · " + esc(p.cobertura) : ""}</small></span>
+          <span class="tags">${p.visible ? "" : `<span class="pill rechazada">Oculto</span>`}${p.nuevo ? `<span class="pill aceptada">Nuevo</span>` : p.editado ? `<span class="pill enviada">Editado</span>` : ""}</span>
+          <span class="amount">${p.precio ? db.mxn(p.precio) : `<small>Cotizar</small>`}</span>
+        </button>`).join("")
+      : `<div class="empty">Sin resultados.</div>`;
+  };
+  pinta();
+  $(".search input").addEventListener("input", (e) => pinta(e.target.value.trim()));
+  $("#lista").addEventListener("click", (e) => { const b = e.target.closest("[data-id]"); if (b) editarProducto(lista.find((p) => p.id === b.dataset.id)); });
+  $("#newProd").addEventListener("click", () => editarProducto(null));
+}
+
+// Recorta a 4:3 y reduce a 1000 × 750 como las fotos del catálogo
+async function reducirFoto(file) {
+  const bmp = await createImageBitmap(file);
+  const W = Math.min(1000, bmp.width), H = Math.round(W * 0.75);
+  const s = Math.max(W / bmp.width, H / bmp.height);
+  const c = Object.assign(document.createElement("canvas"), { width: W, height: H });
+  c.getContext("2d").drawImage(bmp, (W - bmp.width * s) / 2, (H - bmp.height * s) / 2, bmp.width * s, bmp.height * s);
+  const blob = (t, q) => new Promise((r) => c.toBlob(r, t, q));
+  const webp = await blob("image/webp", 0.85);
+  return webp && webp.type === "image/webp" ? webp : blob("image/jpeg", 0.85);
+}
+
+function editarProducto(p) {
+  const nuevo = !p;
+  p = p || { categoria: "solar", specs: [], ideal: [], visible: true };
+  const esBase = !nuevo && LB.productosBase.some((b) => b.id === p.id);
+  let img = p.img || "", foto = null;
+  const d = document.createElement("dialog");
+  d.className = "modal modal-lg";
+  d.innerHTML = `<form class="modal-body">
+    <h2>${nuevo ? "Nuevo producto" : "Editar producto"}</h2>
+    <div class="prod-foto">
+      <div class="prod-prev">${img ? `<img src="${esc(fotoSrc(img))}" alt="" />` : icon("box")}</div>
+      <div class="stack" style="gap:.5rem">
+        <label class="btn btn-ghost btn-sm file-btn">${icon("plus")}${img ? "Cambiar foto" : "Subir foto"}<input type="file" accept="image/*" /></label>
+        <small class="muted">JPG, PNG o WebP. Se recorta sola a 4:3 (1000 × 750 px); se ve mejor con el producto al centro.</small>
+      </div>
+    </div>
+    <label class="field"><span>Nombre del producto *</span><input name="nombre" required value="${esc(p.nombre)}" /></label>
+    <div class="grid-2">
+      <label class="field"><span>Categoría</span><select name="categoria">${LB.categorias.filter((c) => c.id !== "todos").map((c) => `<option value="${c.id}" ${c.id === p.categoria ? "selected" : ""}>${esc(c.nombre)}</option>`).join("")}</select></label>
+      <label class="field"><span>Precio MXN (vacío = «Cotizar»)</span><input name="precio" type="number" min="0" step="any" inputmode="decimal" value="${p.precio ?? ""}" /></label>
+      <label class="field"><span>Dato destacado</span><input name="cobertura" value="${esc(p.cobertura)}" placeholder="Hasta 150 m² · Hasta 12 h de luz" /></label>
+      <label class="field"><span>Etiqueta (opcional)</span><input name="etiqueta" value="${esc(p.etiqueta)}" placeholder="Más vendido" /></label>
+    </div>
+    <label class="field"><span>Descripción corta</span><textarea name="resumen" rows="2">${esc(p.resumen)}</textarea></label>
+    <label class="field"><span>Especificaciones (una por línea → Nombre: valor)</span><textarea name="specs" rows="6">${esc((p.specs || []).map(([k, v]) => (v ? `${k}: ${v}` : k)).join("\n"))}</textarea></label>
+    <label class="field"><span>Ideal para (separado por comas)</span><input name="ideal" value="${esc((p.ideal || []).join(", "))}" /></label>
+    <label class="check"><input type="checkbox" name="visible" ${p.visible !== false ? "checked" : ""} /> Mostrar en el sitio web</label>
+    <p class="hint">Si el dato destacado tiene m² (por ejemplo «Hasta 150 m²»), la calculadora del sitio usa ese producto.</p>
+    <div class="modal-foot">
+      ${esBase && p.editado ? `<button class="btn btn-ghost" type="button" data-a="restore">Restaurar original</button>` : ""}
+      ${p.nuevo ? `<button class="btn btn-danger" type="button" data-a="del">Eliminar</button>` : ""}
+      <span style="flex:1"></span>
+      <button class="btn btn-ghost" type="button" data-a="cancel">Cancelar</button>
+      <button class="btn btn-primary" type="submit">Guardar</button>
+    </div></form>`;
+  document.body.append(d);
+  d.addEventListener("close", () => d.remove());
+  $("input[type=file]", d).addEventListener("change", async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    try { foto = await reducirFoto(file); $(".prod-prev", d).innerHTML = `<img src="${URL.createObjectURL(foto)}" alt="" />`; }
+    catch { toast("No se pudo leer esa imagen.", true); }
+  });
+  d.addEventListener("click", async (e) => {
+    const a = e.target.closest("[data-a]")?.dataset.a;
+    if (a === "cancel") d.close();
+    if (a === "restore" && (await confirmar(`Se quitarán tus cambios y «${p.nombre}» volverá a sus datos originales.`, "Restaurar", true))) { await db.deleteProducto(p.id); d.close(); toast("Producto restaurado"); route(); }
+    if (a === "del" && (await confirmar(`¿Eliminar «${p.nombre}» del catálogo?`, "Eliminar", true))) { await db.deleteProducto(p.id); d.close(); toast("Producto eliminado"); route(); }
+  });
+  $("form", d).addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const f = new FormData(e.target), btn = $("button[type=submit]", d);
+    const nombre = f.get("nombre").trim();
+    if (!nombre) return;
+    const id = p.id || `${slug(nombre)}-${Math.random().toString(36).slice(2, 6)}`;
+    btn.disabled = true; btn.textContent = "Guardando…";
+    try {
+      if (foto) img = await db.subirFoto(foto, id);
+      const datos = {
+        nombre,
+        categoria: f.get("categoria"),
+        resumen: f.get("resumen").trim(),
+        precio: f.get("precio") === "" ? null : +f.get("precio"),
+        cobertura: f.get("cobertura").trim(),
+        etiqueta: f.get("etiqueta").trim(),
+        img,
+        specs: f.get("specs").split("\n").map((l) => l.trim()).filter(Boolean).map((l) => { const i = l.indexOf(":"); return i > 0 ? [l.slice(0, i).trim(), l.slice(i + 1).trim()] : [l, ""]; }),
+        ideal: f.get("ideal").split(",").map((x) => x.trim()).filter(Boolean),
+      };
+      await db.saveProducto(id, datos, f.has("visible"));
+      d.close(); toast("Producto guardado"); route();
+    } catch (err) { toast(err.message, true); btn.disabled = false; btn.textContent = "Guardar"; }
+  });
+  d.showModal();
 }
 
 start();

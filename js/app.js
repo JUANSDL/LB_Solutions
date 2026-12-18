@@ -4,13 +4,13 @@
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const mxn = (n) => "$" + n.toLocaleString("es-MX");
-  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const wa = (msg) => `https://wa.me/${D.empresa.whatsapp}?text=${encodeURIComponent(msg)}`;
   const icon = (id) => `<svg class="ico" aria-hidden="true"><use href="#i-${id}"/></svg>`;
   const catName = (id) => (D.categorias.find((c) => c.id === id) || {}).nombre || "";
 
   // Imagen con respaldo si no carga
-  const img = (src, alt, ph = "sun") =>
+  const img = (src, alt, ph = "sun") => !src ? `<div class="ph">${icon(ph)}</div>` :
     `<img src="${esc(src)}" alt="${esc(alt)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-ph="${ph}" />`;
   document.addEventListener("error", (e) => {
     const t = e.target;
@@ -97,7 +97,7 @@
     $("#sheetTitle").textContent = p.nombre;
     $("#sheetDesc").textContent = p.resumen;
     $("#sheetPrice").innerHTML = p.precio ? `${mxn(p.precio)} <small>MXN · c/u</small>` : `<span class="price quote">Precio según proyecto</span>`;
-    $("#sheetSpecs").innerHTML = p.specs.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("");
+    $("#sheetSpecs").innerHTML = (p.specs || []).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("");
     $("#sheetIdeal").innerHTML = (p.ideal || []).map((t) => `<span>${esc(t)}</span>`).join("");
     updateSheetWa();
     sheet.showModal();
@@ -112,31 +112,34 @@
   if (deep) openSheet(deep[1]);
 
   /* ---------- Calculadora ---------- */
-  const solares = D.productos
-    .filter((p) => p.precio && /m²/.test(p.cobertura)) // reflectores TITAN
-    .map((p) => ({ ...p, m2: parseInt(p.cobertura.replace(/\D/g, ""), 10) }))
-    .sort((a, b) => b.m2 - a.m2); // mayor a menor
+  // Modelos con cobertura en m² (reflectores TITAN). Se recalcula si cambia el catálogo.
+  let solares = [];
+  const leerSolares = () => {
+    solares = D.productos
+      .filter((p) => p.precio && /m²/.test(p.cobertura || ""))
+      .map((p) => ({ ...p, m2: parseInt(String(p.cobertura).replace(/\D/g, ""), 10) }))
+      .filter((p) => p.m2 > 0);
+  };
 
-  // Combinación más económica que cubre el área (3 modelos → búsqueda acotada)
+  // Combinación más económica que cubre el área (programación dinámica por m²)
   function bestCombo(area) {
-    const [a, b, c] = solares;
-    let best = null;
-    for (let i = 0; i <= Math.ceil(area / a.m2); i++) {
-      for (let j = 0; j <= Math.ceil(area / b.m2); j++) {
-        const rest = area - i * a.m2 - j * b.m2;
-        const k = rest > 0 ? Math.ceil(rest / c.m2) : 0;
-        const cost = i * a.precio + j * b.precio + k * c.precio;
-        const n = i + j + k;
-        if (!best || cost < best.cost || (cost === best.cost && n < best.n)) best = { cost, n, q: [i, j, k] };
-        if (rest <= 0) break;
-      }
+    const cost = new Float64Array(area + 1), n = new Int32Array(area + 1), pick = new Int16Array(area + 1);
+    for (let x = 1; x <= area; x++) {
+      cost[x] = Infinity;
+      solares.forEach((p, i) => {
+        const prev = Math.max(0, x - p.m2), c = cost[prev] + p.precio, k = n[prev] + 1;
+        if (c < cost[x] || (c === cost[x] && k < n[x])) { cost[x] = c; n[x] = k; pick[x] = i; }
+      });
     }
-    return best.q.map((q, idx) => ({ p: solares[idx], q })).filter((x) => x.q > 0);
+    const q = solares.map(() => 0);
+    for (let x = area; x > 0; x = Math.max(0, x - solares[pick[x]].m2)) q[pick[x]]++;
+    return q.map((k, i) => ({ p: solares[i], q: k })).filter((x) => x.q > 0).sort((a, b) => b.p.m2 - a.p.m2);
   }
 
   const areaIn = $("#area"), areaRange = $("#areaRange");
   function renderCalc() {
     const area = Math.min(20000, Math.max(1, parseInt(areaIn.value, 10) || 1));
+    if (!solares.length) { $("#calcResult").innerHTML = `<p class="muted">Escríbenos y te asesoramos con la mejor opción para tu espacio.</p>`; $("#calcWa").href = wa(`Hola LB Solutions, quiero iluminar aprox. ${area} m². ¿Me pueden asesorar?`); return; }
     const combo = bestCombo(area);
     const total = combo.reduce((s, x) => s + x.q * x.p.precio, 0);
     const units = combo.reduce((s, x) => s + x.q, 0);
@@ -148,7 +151,16 @@
   }
   areaRange.addEventListener("input", () => { areaIn.value = areaRange.value; renderCalc(); });
   areaIn.addEventListener("input", () => { areaRange.value = Math.min(2000, areaIn.value || 0); renderCalc(); });
+  leerSolares();
   renderCalc();
+
+  // Precios y productos editados desde el centro de control
+  D.cargarCatalogo().then(() => {
+    renderProducts();
+    leerSolares();
+    renderCalc();
+    if (deep && !sheet.open) openSheet(deep[1]);
+  });
 
   /* ---------- Servicios, proyectos, pasos, FAQ ---------- */
   $("#services").innerHTML = D.servicios
